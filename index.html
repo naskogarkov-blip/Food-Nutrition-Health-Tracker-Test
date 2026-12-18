@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Food &amp; Nutrition &amp; Health Tracker</title>
+<meta name="theme-color" content="#EAF2FC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EAF2FC;--card:#fff;--accent:#2F6FD0;--accent-soft:#D5E5F8;--day-data:#D5E5F8;--text:#1F2D3D;--muted:#6B7C93;--line:#DCE7F5;--danger:#C0392B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#EAF2FC;--card:#fff;--accent:#2F6FD0;--accent-soft:#D5E5F8;--day-data:#D5E5F8;--text:#1F2D3D;--muted:#6B7C93;--line:#DCE7F5;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#EAF2FC;--card:#fff;--accent:#2F6FD0;--accent-soft:#D5E5F8;--day-data:#D5E5F8;--text:#1F2D3D;--muted:#6B7C93;--line:#DCE7F5;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:18px;margin:4px 4px 14px;color:var(--accent);font-weight:650;flex:1}.topbar{display:flex;align-items:center;gap:8px;margin-bottom:0}.lang-switch{display:flex;flex-shrink:0;gap:2px;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:10px}.lang-switch button{font-size:12px;font-weight:700;padding:6px 8px;border-radius:7px;color:var(--muted)}.lang-switch button.active{background:var(--accent);color:#fff}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(47,111,208,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav b{font-size:17px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.arrow{width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--accent);font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.day{aspect-ratio:1;border-radius:12px;font-size:15px;background:transparent}
+.day.has{background:var(--day-data);color:#000}
+.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.day.sel{background:var(--accent);color:#fff;outline:none}
+.day.empty{pointer-events:none}
+.date{font-size:15px;color:var(--muted);margin:0 0 4px;text-transform:capitalize}
+h2{font-size:15px;color:var(--accent);margin:18px 0 8px;font-weight:650}
+h2:first-of-type{margin-top:8px}
+textarea,input{width:100%;font:inherit;color:var(--text);background:#F6F9FE;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--accent)}
+.item{padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.name{font-weight:600}.dose{color:var(--muted);font-size:14px}
+.link{color:var(--accent);font-size:14px;padding:6px 8px}
+.add{color:var(--accent);font-weight:600;padding:8px 0}
+.edit{display:grid;gap:8px;padding:10px 0}
+.btns{display:flex;gap:8px}
+.btn{flex:1;padding:10px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+.btn.sec{background:var(--bg);color:var(--accent)}
+.btn.del{background:var(--bg);color:var(--danger)}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;padding:7px 4px;border-radius:10px;background:var(--bg);font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button.on.miss{background:#8A97AB}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+.hint.err{color:var(--danger);font-weight:600}
+.sug{display:flex;flex-wrap:wrap;gap:6px}
+.sug:empty{display:none}
+.sug button{padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:14px}
+.acts{display:flex;gap:18px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);color:var(--text);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px;font-weight:600}
+.banner button{white-space:nowrap;color:var(--accent);font-weight:650;padding:6px}
+.bk p{margin:4px 0 12px;color:var(--muted);font-size:14px}
+.msg{font-size:14px;margin-top:10px}
+.msg.err{color:var(--danger);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar"><h1>Food &amp; Nutrition &amp; Health Tracker</h1><div class="lang-switch" role="group" aria-label="Language"><button type="button" id="lang-bg" aria-pressed="true">BG</button><button type="button" id="lang-en" aria-pressed="false">EN</button></div></div>
+  <div class="banner" id="bkbanner" hidden><span id="bktext"></span><span><button id="bkgo">Копие</button><button id="bkx" aria-label="Затвори">✕</button></span></div>
+  <div class="card">
+    <div class="nav"><button class="arrow" data-m="-1" aria-label="Предишен месец">‹</button><b id="title"></b><button class="arrow" data-m="1" aria-label="Следващ месец">›</button></div>
+    <div class="grid" id="cal"></div>
+  </div>
+  <div class="card" id="diary" hidden></div>
+  <div class="card bk" id="backup">
+    <h2 style="margin-top:0">Резервно копие</h2>
+    <p id="bkinfo"></p>
+    <div class="btns"><button class="btn" id="bkdl">Свали копие</button><button class="btn sec" id="bkshare" hidden>Сподели</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn sec" id="bkimp">Възстанови от файл</button></div>
+    <input type="file" id="bkfile" accept=".json,application/json" hidden>
+    <div class="msg" id="bkmsg"></div>
+    <div class="btns" id="bkconfirm" style="margin-top:10px" hidden><button class="btn" id="bkyes">Да, замени</button><button class="btn sec" id="bkno">Отказ</button></div>
+  </div>
+  <p class="hint" id="state"></p>
+  <p class="hint" id="note">Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.</p>
+</main>
+<script>
+var BG_MN=["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"];
+var EN_MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var BG_DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],EN_DN=["Mo","Tu","We","Th","Fr","Sa","Su"];
+var BG_FD=["неделя","понеделник","вторник","сряда","четвъртък","петък","събота"],EN_FD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var lang="bg";try{lang=localStorage.getItem("ft-language")==="en"?"en":"bg"}catch(e){}
+var MN=lang==="en"?EN_MN:BG_MN,DN=lang==="en"?EN_DN:BG_DN,FD=lang==="en"?EN_FD:BG_FD;
+var translations={
+"Резервно копие":"Backup","Копие":"Backup","Затвори":"Close","Предишен месец":"Previous month","Следващ месец":"Next month",
+"Свали копие":"Download backup","Сподели":"Share","Възстанови от файл":"Restore from file","Да, замени":"Yes, replace","Отказ":"Cancel",
+"Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.":"Your data is stored only on this device. Clearing browser data or losing your phone will permanently delete it.",
+"Добавки":"Supplements","Лекарства":"Medications","Закуска":"Breakfast","Обяд":"Lunch","Вечеря":"Dinner","Междинни хранения":"Snacks","Допълнителни бележки":"Additional notes",
+"Януари":"January","Февруари":"February","Март":"March","Април":"April","Май":"May","Юни":"June","Юли":"July","Август":"August","Септември":"September","Октомври":"October","Ноември":"November","Декември":"December",
+"януари":"January","февруари":"February","март":"March","април":"April","май":"May","юни":"June","юли":"July","август":"August","септември":"September","октомври":"October","ноември":"November","декември":"December",
+"понеделник":"Monday","вторник":"Tuesday","сряда":"Wednesday","четвъртък":"Thursday","петък":"Friday","събота":"Saturday","неделя":"Sunday",
+"Редактирай":"Edit","Изтрий":"Delete","Прието":"Taken","Пропуснато":"Skipped","Добави добавка":"Add supplement","Добави лекарство":"Add medication",
+"Име":"Name","Доза":"Dose","Запази":"Save","Запази все пак":"Save anyway","Потвърди":"Confirm","Потвърди изтриване":"Confirm deletion",
+"Вече има такъв запис за този ден.":"This entry already exists for this day.","Копирай от":"Copy from",
+"Паметта не е достъпна – данните НЕ се записват!":"Storage is unavailable – data is NOT being saved!","Записване…":"Saving…","Запазено на устройството ✓":"Saved on this device ✓","Грешка при запазване!":"Error saving!",
+"Липсват дни в архива.":"The backup contains no days.","Невалидна дата: ":"Invalid date: ","Невалиден запис за ":"Invalid entry for ","Невалидно поле в ":"Invalid field in ","Невалиден списък в ":"Invalid list in ","Невалиден запис в ":"Invalid entry in ","Невалиден статус в ":"Invalid status in ",
+"Файлът не е валиден JSON.":"The file is not valid JSON.","Това не е архив на това приложение.":"This is not a backup from this app.","Неподдържана версия на архива.":"Unsupported backup version.","Архивът е непълен.":"The backup is incomplete.",
+"Контролната сума не съвпада – архивът е повреден или променен.":"The checksum does not match – the backup is damaged or modified.","Съдържанието на архива е повредено.":"The backup contents are damaged.","Архивът не съдържа записи.":"The backup contains no entries.",
+"Локалната памет не е достъпна – данните НЕ се записват!":"Local storage is unavailable – data is NOT being saved!","Последно копие: ":"Last backup: ","Още няма направено копие.":"No backup has been created yet.","Записани дни: ":"Days with entries: ",
+". Пази файла извън телефона – в Google Drive, по имейл или на компютър.":". Keep the file somewhere outside your phone – in Google Drive, by email, or on a computer.",
+"Не си правил резервно копие повече от 7 дни.":"You haven't made a backup in more than 7 days.","Още нямаш резервно копие на данните.":"You don't have a backup of your data yet.",
+"Още няма данни за архивиране.":"There is no data to back up yet.","Резервно копие":"Backup","Копието е споделено ✓":"Backup shared ✓","Файлът е свален: ":"File downloaded: ",". Запази го извън телефона.":". Save it outside your phone."," Браузърът не е потвърдил постоянно хранилище.":" The browser did not confirm persistent storage.",
+"Копието не можа да бъде създадено.":"The backup could not be created.","Архивът е проверен ✓ (":"Backup verified ✓ ("," дни, от ":" days, dated ","). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.":"). Restoring REPLACES all current data – make a backup first if you have any.",
+"Файлът не може да бъде прочетен.":"The file could not be read.","Локалната памет не е достъпна.":"Local storage is unavailable.","Данните са възстановени ✓ (":"Data restored ✓ ("," дни).":" days).","Възстановяването не успя. Текущите данни не са променени.":"Restore failed. Current data has not been changed."
+};
+var textOriginals=new WeakMap(),attrOriginals=new WeakMap();
+function translateValue(value){if(lang!=="en")return value;var out=value;Object.keys(translations).sort(function(a,b){return b.length-a.length}).forEach(function(k){out=out.split(k).join(translations[k])});return out}
+function translateDOM(){
+  document.documentElement.lang=lang;document.querySelector(".lang-switch").setAttribute("aria-label",lang==="en"?"Language":"Език");
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),node;
+  while((node=walker.nextNode())){
+    if(node.parentElement&&node.parentElement.closest("textarea,input,.name,.dose,.sug"))continue;
+    var state=textOriginals.get(node);
+    if(!state||node.nodeValue!==state.last){state={source:node.nodeValue,last:null};textOriginals.set(node,state)}
+    var next=translateValue(state.source);if(node.nodeValue!==next)node.nodeValue=next;state.last=next;
+  }
+  document.querySelectorAll("[placeholder],[aria-label]").forEach(function(el){
+    ["placeholder","aria-label"].forEach(function(a){if(!el.hasAttribute(a))return;var state=attrOriginals.get(el)||{};if(!state[a]||el.getAttribute(a)!==state[a].last)state[a]={source:el.getAttribute(a),last:null};var next=translateValue(state[a].source);if(el.getAttribute(a)!==next)el.setAttribute(a,next);state[a].last=next;attrOriginals.set(el,state)});
+  });
+  $("lang-bg").classList.toggle("active",lang==="bg");$("lang-en").classList.toggle("active",lang==="en");
+  $("lang-bg").setAttribute("aria-pressed",String(lang==="bg"));$("lang-en").setAttribute("aria-pressed",String(lang==="en"));
+}
+function setLanguage(next){lang=next==="en"?"en":"bg";try{localStorage.setItem("ft-language",lang)}catch(e){}MN=lang==="en"?EN_MN:BG_MN;DN=lang==="en"?EN_DN:BG_DN;FD=lang==="en"?EN_FD:BG_FD;renderCal();updBackup();translateDOM()}
+document.getElementById("lang-bg").addEventListener("click",function(){setLanguage("bg")});
+document.getElementById("lang-en").addEventListener("click",function(){setLanguage("en")});
+var translationObserver=new MutationObserver(function(){translateDOM()});
+translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label"]});
+
+var now=new Date(),todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
+function refreshToday(){var d=new Date(),k=key(d.getFullYear(),d.getMonth(),d.getDate());if(k!==todayK){todayK=k;renderCal()}}
+var S={y:now.getFullYear(),m:now.getMonth(),open:null,edit:null,data:{}};
+var lastId=0;function nid(){lastId=Math.max(lastId+1,Date.now()*1000);return lastId}
+var sugList=[];
+function history(type){var m={};Object.keys(S.data).sort().forEach(function(k){S.data[k][type].forEach(function(it){var id=it.name.toLowerCase()+"|"+it.dose.toLowerCase();var e=m[id]||(m[id]={name:it.name,dose:it.dose,n:0});e.n++})});return Object.keys(m).map(function(i){return m[i]}).sort(function(a,b){return b.n-a.n})}
+function prevDay(type){var ks=Object.keys(S.data).filter(function(k){return k<S.open&&S.data[k][type]&&S.data[k][type].length}).sort();return ks.length?ks[ks.length-1]:null}
+function updSug(){
+  var box=document.getElementById("sug"),inp=document.getElementById("f-name");
+  if(!box||!inp||!S.edit||S.edit.id!=="new")return;
+  var q=inp.value.trim().toLowerCase(),t=S.edit.type,r=rec(S.open);
+  var have=r[t].map(function(x){return x.name.toLowerCase()+"|"+x.dose.toLowerCase()});
+  var list=history(t).filter(function(h){return (!q||h.name.toLowerCase().indexOf(q)>-1)&&have.indexOf(h.name.toLowerCase()+"|"+h.dose.toLowerCase())<0});
+  if(q)list.sort(function(a,b){return (b.name.toLowerCase().indexOf(q)===0)-(a.name.toLowerCase().indexOf(q)===0)});
+  sugList=list.slice(0,6);
+  box.innerHTML=sugList.map(function(h,i){return '<button data-act="pick" data-i="'+i+'">'+esc(h.name+(h.dose?" · "+h.dose:""))+'</button>'}).join("");
+}
+function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function esc(s){var e=document.createElement("div");e.textContent=s;return e.innerHTML.replace(/"/g,"&quot;")}
+function rec(k){return S.data[k]||(S.data[k]={b:"",l:"",d:"",s:"",supps:[],meds:[],notes:""})}
+function hasData(k){var r=S.data[k];return !!r&&(r.b||r.l||r.d||r.s||r.notes||r.supps.length||r.meds.length)}
+//#PURE-START
+function sha256(str){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function validDate(k){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k);if(!m)return false;var d=new Date(+m[1],+m[2]-1,+m[3]);return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3]}
+function validDays(days){
+  if(!days||typeof days!=="object"||Array.isArray(days))return "Липсват дни в архива.";
+  var ks=Object.keys(days),f=["b","l","d","s","notes"],t=["supps","meds"],i,j,n;
+  for(i=0;i<ks.length;i++){var k=ks[i],r=days[k];
+    if(!validDate(k))return "Невалидна дата: "+k;
+    if(!r||typeof r!=="object")return "Невалиден запис за "+k;
+    for(j=0;j<f.length;j++)if(typeof r[f[j]]!=="string")return "Невалидно поле в "+k;
+    for(j=0;j<2;j++){var L=r[t[j]];if(!Array.isArray(L))return "Невалиден списък в "+k;
+      for(n=0;n<L.length;n++){var it=L[n];
+        if(!it||typeof it.name!=="string"||typeof it.dose!=="string"||typeof it.id!=="number")return "Невалиден запис в "+k;
+        if(t[j]==="meds"&&it.st!==undefined&&[0,1,2].indexOf(it.st)<0)return "Невалиден статус в "+k}}}
+  return "";
+}
+function makeBackup(days){
+  var payload=JSON.stringify(days);
+  return sha256(payload).then(function(h){return JSON.stringify({app:"food-tracker",schema:1,exportedAt:new Date().toISOString(),dayCount:Object.keys(days).length,sha256:h,payload:payload},null,1)});
+}
+function checkBackup(text){
+  var o;try{o=JSON.parse(text)}catch(e){return Promise.resolve({error:"Файлът не е валиден JSON."})}
+  if(!o||o.app!=="food-tracker")return Promise.resolve({error:"Това не е архив на това приложение."});
+  if(o.schema!==1)return Promise.resolve({error:"Неподдържана версия на архива."});
+  if(typeof o.payload!=="string"||typeof o.sha256!=="string")return Promise.resolve({error:"Архивът е непълен."});
+  return sha256(o.payload).then(function(h){
+    if(h!==o.sha256.toLowerCase())return {error:"Контролната сума не съвпада – архивът е повреден или променен."};
+    var days;try{days=JSON.parse(o.payload)}catch(e){return {error:"Съдържанието на архива е повредено."}}
+    var bad=validDays(days);if(bad)return {error:bad};
+    if(!Object.keys(days).length)return {error:"Архивът не съдържа записи."};
+    return {ok:true,days:days,exportedAt:o.exportedAt,dayCount:Object.keys(days).length};
+  });
+}
+function backupStale(last,nowMs,hasAny){return !!hasAny&&(!last||nowMs-last>7*86400000)}
+//#PURE-END
+// IndexedDB
+var db=null,timers={},pend={};
+function setState(t,e){var s=document.getElementById("state");s.textContent=t;s.className="hint"+(e?" err":"")}
+function openDB(){return new Promise(function(res,rej){var q=indexedDB.open("food-tracker",1);q.onupgradeneeded=function(){if(!q.result.objectStoreNames.contains("days"))q.result.createObjectStore("days")};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
+function loadAll(){return new Promise(function(res,rej){var out={},c=db.transaction("days").objectStore("days").openCursor();c.onsuccess=function(){var cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)};c.onerror=function(){rej(c.error)}})}
+function writeDay(k){return new Promise(function(res,rej){var tx=db.transaction("days","readwrite"),st=tx.objectStore("days");if(hasData(k))st.put(S.data[k],k);else st.delete(k);tx.oncomplete=res;tx.onerror=tx.onabort=function(){rej(tx.error)}})}
+function queueSave(k){
+  if(!db){setState("Паметта не е достъпна – данните НЕ се записват!",1);return}
+  clearTimeout(timers[k]);pend[k]=1;setState("Записване…");
+  timers[k]=setTimeout(function(){delete pend[k];writeDay(k).then(function(){setState("Запазено на устройството ✓")}).catch(function(){setState("Грешка при запазване!",1)})},400);
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&db)Object.keys(pend).forEach(function(k){clearTimeout(timers[k]);delete pend[k];writeDay(k)})});
+
+function renderCal(){
+  refreshToday();
+  document.getElementById("title").textContent=MN[S.m]+" "+S.y;
+  var h=DN.map(function(d){return '<div class="dow">'+d+'</div>'}).join("");
+  var off=(new Date(S.y,S.m,1).getDay()+6)%7,n=new Date(S.y,S.m+1,0).getDate(),i;
+  for(i=0;i<off;i++)h+='<button class="day empty"></button>';
+  for(i=1;i<=n;i++){var k=key(S.y,S.m,i);
+    h+='<button class="day'+(hasData(k)?' has':'')+(k===todayK?' today':'')+(S.open===k?' sel':'')+'" data-d="'+k+'">'+i+'</button>'}
+  document.getElementById("cal").innerHTML=h;
+}
+function itemsHtml(type,label){
+  var r=rec(S.open),list=r[type],h='<h2>'+label+'</h2>';
+  list.forEach(function(it){
+    if(S.edit&&S.edit.id===it.id){h+=form(type,it);return}
+    h+='<div class="item"><div class="row"><div><span class="name">'+esc(it.name)+'</span> <span class="dose">'+esc(it.dose)+'</span></div><div><button class="link" data-act="edit" data-id="'+it.id+'">Редактирай</button><button class="link" style="color:var(--danger)" data-act="rowdel" data-type="'+type+'" data-id="'+it.id+'">Изтрий</button></div></div>';
+    if(type==="meds")h+='<div class="seg">'+[["—",0,""],["✓ Прието",1,""],["✕ Пропуснато",2,"miss"]].map(function(o){return '<button class="'+(it.st===o[1]||(!it.st&&o[1]===0)?'on ':'')+o[2]+'" data-act="st" data-id="'+it.id+'" data-v="'+o[1]+'">'+o[0]+'</button>'}).join("")+'</div>';
+    h+='</div>';
+  });
+  if(S.edit&&S.edit.id==="new"&&S.edit.type===type)h+=form(type,{name:"",dose:""});
+  else{h+='<div class="acts"><button class="add" data-act="new" data-type="'+type+'">+ Добави '+(type==="supps"?"добавка":"лекарство")+'</button>';var pk=prevDay(type);if(pk){var pp=pk.split("-");h+='<button class="add" data-act="copy" data-type="'+type+'" data-from="'+pk+'">↻ Копирай от '+(+pp[2])+' '+MN[+pp[1]-1].toLowerCase()+'</button>'}h+='</div>'}
+  return h;
+}
+function form(type,it){
+  return '<div class="edit"><input id="f-name" placeholder="Име" value="'+esc(it.name)+'"><div class="sug" id="sug"></div><input id="f-dose" placeholder="Доза" value="'+esc(it.dose)+'"><div class="btns"><button class="btn" data-act="save" data-type="'+type+'">Запази</button>'+(S.edit.id!=="new"?'<button class="btn del" data-act="del" data-type="'+type+'">Изтрий</button>':'')+'<button class="btn sec" data-act="cancel">Отказ</button></div></div>';
+}
+function renderDiary(){
+  var box=document.getElementById("diary");
+  if(!S.open){box.hidden=true;box.innerHTML="";return}
+  var p=S.open.split("-"),r=rec(S.open),dt=new Date(+p[0],+p[1]-1,+p[2]);
+  var f=function(id,label,v){return '<h2>'+label+'</h2><textarea data-f="'+id+'" placeholder="…">'+esc(v)+'</textarea>'};
+  box.innerHTML='<p class="date">'+FD[dt.getDay()]+', '+(+p[2])+' '+MN[+p[1]-1].toLowerCase()+' '+p[0]+'</p>'+
+    f("b","Закуска",r.b)+f("l","Обяд",r.l)+f("d","Вечеря",r.d)+f("s","Междинни хранения",r.s)+
+    itemsHtml("supps","Добавки")+itemsHtml("meds","Лекарства")+f("notes","Допълнителни бележки",r.notes);
+  box.hidden=false;
+}
+function openDay(k){S.open=(S.open===k)?null:k;S.edit=null;renderCal();renderDiary();
+  if(S.open)document.getElementById("diary").scrollIntoView({behavior:"smooth",block:"nearest"})}
+document.getElementById("cal").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b)openDay(b.dataset.d)});
+document.querySelector(".nav").addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b)return;
+  S.m+=+b.dataset.m;if(S.m<0){S.m=11;S.y--}if(S.m>11){S.m=0;S.y++}S.open=null;S.edit=null;renderCal();renderDiary()});
+var diary=document.getElementById("diary");
+diary.addEventListener("input",function(e){if(e.target.id==="f-name")updSug();var f=e.target.dataset.f;if(!f)return;rec(S.open)[f]=e.target.value;renderCal();queueSave(S.open)});
+diary.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,r=rec(S.open),t=b.dataset.type;
+  if(a==="pick"){var h=sugList[+b.dataset.i];document.getElementById("f-name").value=h.name;document.getElementById("f-dose").value=h.dose;document.getElementById("sug").innerHTML="";return}
+  if(a==="new")S.edit={id:"new",type:t};
+  else if(a==="edit"){S.edit={id:+b.dataset.id}}
+  else if(a==="cancel")S.edit=null;
+  else if(a==="rowdel"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Потвърди";return}r[t]=r[t].filter(function(x){return x.id!==+b.dataset.id});S.edit=null}
+  else if(a==="copy"){S.data[b.dataset.from][t].forEach(function(it){var dup=r[t].some(function(x){return x.name.toLowerCase()===it.name.toLowerCase()&&x.dose.toLowerCase()===it.dose.toLowerCase()});if(!dup){var o={id:nid(),name:it.name,dose:it.dose};if(t==="meds")o.st=0;r[t].push(o)}})}
+  else if(a==="st"){var it=r.meds.filter(function(x){return x.id===+b.dataset.id})[0];it.st=+b.dataset.v}
+  else if(a==="save"){var n=document.getElementById("f-name").value.trim(),d=document.getElementById("f-dose").value.trim();
+    if(!n){document.getElementById("f-name").focus();return}
+    var dp=r[t].some(function(x){return x.id!==S.edit.id&&x.name.toLowerCase()===n.toLowerCase()&&x.dose.toLowerCase()===d.toLowerCase()});
+    if(dp&&b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Запази все пак";var w=document.getElementById("dupw");if(!w){w=document.createElement("div");w.id="dupw";w.className="hint err";b.closest(".edit").insertBefore(w,b.parentNode)}w.textContent="Вече има такъв запис за този ден.";return}
+    if(S.edit.id==="new"){var o={id:nid(),name:n,dose:d};if(t==="meds")o.st=0;r[t].push(o)}
+    else{r[t].forEach(function(x){if(x.id===S.edit.id){x.name=n;x.dose=d}})}
+    S.edit=null}
+  else if(a==="del"){if(!S.edit.confirm){S.edit.confirm=true;b.textContent="Потвърди изтриване";return}r[t]=r[t].filter(function(x){return x.id!==S.edit.id});S.edit=null}
+  if(a==="st"||a==="save"||a==="del"||a==="copy"||a==="rowdel")queueSave(S.open);
+  var y=window.scrollY;renderCal();renderDiary();window.scrollTo(0,y);updSug();
+});
+// ---- Резервно копие ----
+function $(id){return document.getElementById(id)}
+function getLast(){try{return +localStorage.getItem("ft-last-backup")||0}catch(e){return 0}}
+function setLast(){try{localStorage.setItem("ft-last-backup",String(Date.now()))}catch(e){}}
+var bkClosed=false,pendingRestore=null;
+function cleanDays(){var o={};Object.keys(S.data).forEach(function(k){if(hasData(k))o[k]=S.data[k]});return o}
+function bkMsg(t,e){var m=$("bkmsg");m.textContent=t;m.className="msg"+(e?" err":"")}
+function updBackup(){
+  var last=getLast(),n=Object.keys(cleanDays()).length;
+  $("bkinfo").textContent=(last?"Последно копие: "+new Date(last).toLocaleDateString(lang==="en"?"en-GB":"bg-BG")+". ":"Още няма направено копие. ")+"Записани дни: "+n+". Пази файла извън телефона – в Google Drive, по имейл или на компютър.";
+  $("bktext").textContent=last?"Не си правил резервно копие повече от 7 дни.":"Още нямаш резервно копие на данните.";
+  $("bkbanner").hidden=bkClosed||!backupStale(last,Date.now(),n>0);
+}
+function doBackup(share){
+  var days=cleanDays();if(!Object.keys(days).length){bkMsg("Още няма данни за архивиране.",1);return}
+  makeBackup(days).then(function(txt){
+    var d=new Date(),prefix=lang==="en"?"food-tracker-backup-":"dnevnik-kopie-",file=new File([txt],prefix+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
+    if(share)return navigator.share({files:[file],title:lang==="en"?"Backup":"Резервно копие"}).then(function(){setLast();updBackup();bkMsg("Копието е споделено ✓")});
+    var url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    setLast();updBackup();bkMsg("Файлът е свален: "+file.name+". Запази го извън телефона.");
+  }).catch(function(e){if(e&&e.name==="AbortError")return;bkMsg("Копието не можа да бъде създадено.",1)});
+}
+function replaceAll(days){return new Promise(function(res,rej){var tx=db.transaction("days","readwrite"),st=tx.objectStore("days");st.clear();Object.keys(days).forEach(function(k){st.put(days[k],k)});tx.oncomplete=res;tx.onerror=tx.onabort=function(){rej(tx.error)}})}
+$("bkdl").onclick=function(){doBackup(false)};
+$("bkshare").onclick=function(){doBackup(true)};
+$("bkgo").onclick=function(){$("backup").scrollIntoView({behavior:"smooth"})};
+$("bkx").onclick=function(){bkClosed=true;updBackup()};
+$("bkimp").onclick=function(){$("bkfile").click()};
+$("bkfile").onchange=function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  pendingRestore=null;$("bkconfirm").hidden=true;
+  f.text().then(checkBackup).then(function(r){
+    if(r.error){bkMsg(r.error,1);return}
+    pendingRestore=r.days;
+    bkMsg("Архивът е проверен ✓ ("+r.dayCount+" дни, от "+new Date(r.exportedAt).toLocaleDateString(lang==="en"?"en-GB":"bg-BG")+"). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.");
+    $("bkconfirm").hidden=false;
+  }).catch(function(){bkMsg("Файлът не може да бъде прочетен.",1)});
+};
+$("bkno").onclick=function(){pendingRestore=null;$("bkconfirm").hidden=true;bkMsg("")};
+$("bkyes").onclick=function(){
+  if(!pendingRestore)return;
+  if(!db){bkMsg("Локалната памет не е достъпна.",1);return}
+  var days=pendingRestore;
+  replaceAll(days).then(function(){S.data=days;S.open=null;S.edit=null;pendingRestore=null;$("bkconfirm").hidden=true;renderCal();renderDiary();updBackup();bkMsg("Данните са възстановени ✓ ("+Object.keys(days).length+" дни).")}).catch(function(){bkMsg("Възстановяването не успя. Текущите данни не са променени.",1)});
+};
+try{var tf=new File(["{}"],"t.json",{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[tf]}))$("bkshare").hidden=false}catch(e){}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){refreshToday();updBackup()}});
+window.addEventListener("focus",refreshToday);
+setInterval(refreshToday,60000);
+openDB().then(function(d){db=d;return loadAll()}).then(function(all){S.data=all;setState("")}).catch(function(){db=null;setState("Локалната памет не е достъпна – данните НЕ се записват!",1)}).then(function(){renderCal();renderDiary();updBackup();translateDOM()});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(ok){if(!ok)document.getElementById("note").textContent+=" Браузърът не е потвърдил постоянно хранилище."})}catch(e){}
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
