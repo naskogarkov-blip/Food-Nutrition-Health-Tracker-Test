@@ -135,7 +135,7 @@ function setLanguage(next){lang=next==="en"?"en":"bg";try{localStorage.setItem("
 document.getElementById("lang-bg").addEventListener("click",function(){setLanguage("bg")});
 document.getElementById("lang-en").addEventListener("click",function(){setLanguage("en")});
 var translationObserver=new MutationObserver(function(){translateDOM()});
-translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+translationObserver.observe(document.body,{childList:true,subtree:true});
 
 var now=new Date(),todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
 function refreshToday(){var d=new Date(),k=key(d.getFullYear(),d.getMonth(),d.getDate());if(k!==todayK){todayK=k;renderCal()}}
