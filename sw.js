@@ -1,4 +1,4 @@
-var CACHE="food-tracker-v4";
+var CACHE="food-tracker-v4-testfix1";
 var FILES=["./","index.html","manifest.webmanifest","app-icon-192.png","app-icon-512.png","app-icon-maskable-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
