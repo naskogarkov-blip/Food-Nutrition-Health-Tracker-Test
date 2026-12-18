@@ -281,18 +281,30 @@ function updBackup(){
   $("bktext").textContent=last?"Не си правил резервно копие повече от 7 дни.":"Още нямаш резервно копие на данните.";
   $("bkbanner").hidden=bkClosed||!backupStale(last,Date.now(),n>0);
 }
+var preparedShareFile=null;
 function doBackup(share){
   var days=cleanDays();if(!Object.keys(days).length){bkMsg("Още няма данни за архивиране.",1);return}
   makeBackup(days).then(function(txt){
     var d=new Date(),prefix=lang==="en"?"food-tracker-backup-":"dnevnik-kopie-",file=new File([txt],prefix+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
-    if(share)return navigator.share({files:[file],title:lang==="en"?"Backup":"Резервно копие"}).then(function(){setLast();updBackup();bkMsg("Копието е споделено ✓")});
+    if(share){preparedShareFile=file;bkMsg(lang==="en"?"Backup is ready. Tap Share once more to send it.":"Архивът е готов. Натисни „Сподели“ още веднъж, за да го изпратиш.");return}
     var url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
     setLast();updBackup();bkMsg("Файлът е свален: "+file.name+". Запази го извън телефона.");
-  }).catch(function(e){if(e&&e.name==="AbortError")return;bkMsg("Копието не можа да бъде създадено.",1)});
+  }).catch(function(){bkMsg(lang==="en"?"The backup file could not be prepared.":"Архивният файл не можа да бъде подготвен.",1)});
+}
+function sharePreparedBackup(){
+  if(!preparedShareFile){doBackup(true);return}
+  var file=preparedShareFile;
+  try{
+    var sharing=navigator.share({files:[file],title:lang==="en"?"Backup":"Резервно копие"});
+    sharing.then(function(){preparedShareFile=null;setLast();updBackup();bkMsg(lang==="en"?"Backup shared ✓":"Копието е споделено ✓")}).catch(function(e){
+      if(e&&e.name==="AbortError"){bkMsg(lang==="en"?"Sharing cancelled. Tap Share to try again.":"Споделянето е отменено. Натисни „Сподели“, за да опиташ отново.");return}
+      bkMsg((lang==="en"?"Sharing failed: ":"Споделянето не успя: ")+(e&&e.name?e.name:"unknown error"),1);
+    });
+  }catch(e){bkMsg((lang==="en"?"Sharing failed: ":"Споделянето не успя: ")+(e&&e.name?e.name:"unknown error"),1)}
 }
 function replaceAll(days){return new Promise(function(res,rej){var tx=db.transaction("days","readwrite"),st=tx.objectStore("days");st.clear();Object.keys(days).forEach(function(k){st.put(days[k],k)});tx.oncomplete=res;tx.onerror=tx.onabort=function(){rej(tx.error)}})}
 $("bkdl").onclick=function(){doBackup(false)};
-$("bkshare").onclick=function(){doBackup(true)};
+$("bkshare").onclick=function(){if(preparedShareFile)sharePreparedBackup();else doBackup(true)};
 $("bkgo").onclick=function(){$("backup").scrollIntoView({behavior:"smooth"})};
 $("bkx").onclick=function(){bkClosed=true;updBackup()};
 $("bkimp").onclick=function(){$("bkfile").click()};
