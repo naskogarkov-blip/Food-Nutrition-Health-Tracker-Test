@@ -85,7 +85,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
   <p class="hint" id="state"></p>
   <p class="hint" id="note">Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.</p>
 </main>
-<script src="https://accounts.google.com/gsi/client" async defer onload="initDriveAuth()"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 var BG_MN=["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"];
 var EN_MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -367,6 +367,7 @@ window.addEventListener("focus",refreshToday);
 setInterval(refreshToday,60000);
 openDB().then(function(d){db=d;return loadAll()}).then(function(all){S.data=all;setState("")}).catch(function(){db=null;setState("Локалната памет не е достъпна – данните НЕ се записват!",1)}).then(function(){renderCal();renderDiary();updBackup();translateDOM()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(ok){if(!ok)document.getElementById("note").textContent+=" Браузърът не е потвърдил постоянно хранилище."})}catch(e){}
+initDriveAuth();window.addEventListener("load",initDriveAuth);
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 </script>
 </body>
