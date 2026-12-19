@@ -294,6 +294,7 @@ var driveTokenClient=null,drivePendingDays=null,drivePendingLang="bg";
 var DRIVE_CLIENT_ID="138362257194-7pkg2herokpmece7ovb210vrqgctvhci.apps.googleusercontent.com";
 var DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
 function initDriveAuth(){
+  if(driveTokenClient)return;
   if(!window.google||!google.accounts||!google.accounts.oauth2)return;
   driveTokenClient=google.accounts.oauth2.initTokenClient({
     client_id:DRIVE_CLIENT_ID,
@@ -313,7 +314,7 @@ function getDriveFolder(token){
     return driveRequest("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"Food Tracker Backups",mimeType:"application/vnd.google-apps.folder"})},token).then(function(folder){return folder.id});
   });
 }
-function uploadDriveBackup(token,days,backupText){
+function uploadDriveBackup(token,backupText){
   return getDriveFolder(token).then(function(folderId){
     var d=new Date(),prefix=drivePendingLang==="en"?"food-tracker-backup-":"dnevnik-kopie-";
     var fileName=prefix+key(d.getFullYear(),d.getMonth(),d.getDate())+".json";
@@ -332,7 +333,7 @@ function handleDriveToken(response){
   if(!response||response.error||!response.access_token){bkMsg((lang==="en"?"Google authorization failed: ":"Разрешението от Google не беше получено: ")+(response&&response.error?response.error:"unknown error"),1);drivePendingDays=null;return}
   var days=drivePendingDays;drivePendingDays=null;
   bkMsg(lang==="en"?"Creating backup and uploading…":"Създавам архива и го качвам…");
-  makeBackup(days).then(function(txt){return uploadDriveBackup(response.access_token,days,txt)}).then(function(fileName){
+  makeBackup(days).then(function(txt){return uploadDriveBackup(response.access_token,txt)}).then(function(fileName){
     setLast();updBackup();bkMsg(lang==="en"?"Backup saved to Google Drive ✓ ("+fileName+")":"Архивът е запазен в Google Drive ✓ ("+fileName+")");
   }).catch(function(e){
     bkMsg((lang==="en"?"Google Drive upload failed: ":"Качването в Google Drive не успя: ")+(e&&e.message?e.message:"unknown error"),1);
@@ -347,7 +348,7 @@ function saveToDrive(){
   try{driveTokenClient.requestAccessToken()}catch(e){drivePendingDays=null;bkMsg((lang==="en"?"Could not start Google sign-in: ":"Не успях да стартирам входа в Google: ")+(e&&e.message?e.message:"unknown error"),1)}
 }
 function replaceAll(days){return new Promise(function(res,rej){var tx=db.transaction("days","readwrite"),st=tx.objectStore("days");st.clear();Object.keys(days).forEach(function(k){st.put(days[k],k)});tx.oncomplete=res;tx.onerror=tx.onabort=function(){rej(tx.error)}})}
-$("bkdl").onclick=function(){doBackup(false)};
+$("bkdl").onclick=function(){doBackup()};
 $("bkdrive").onclick=saveToDrive;
 $("bkgo").onclick=function(){$("backup").scrollIntoView({behavior:"smooth"})};
 $("bkx").onclick=function(){bkClosed=true;updBackup()};
