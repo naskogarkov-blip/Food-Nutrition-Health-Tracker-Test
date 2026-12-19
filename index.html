@@ -282,6 +282,14 @@ function updBackup(){
   $("bktext").textContent=last?"Не си правил резервно копие повече от 7 дни.":"Още нямаш резервно копие на данните.";
   $("bkbanner").hidden=bkClosed||!backupStale(last,Date.now(),n>0);
 }
+function doBackup(){
+  var days=cleanDays();if(!Object.keys(days).length){bkMsg("Още няма данни за архивиране.",1);return}
+  makeBackup(days).then(function(txt){
+    var d=new Date(),prefix=lang==="en"?"food-tracker-backup-":"dnevnik-kopie-",file=new File([txt],prefix+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
+    var url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    setLast();updBackup();bkMsg((lang==="en"?"Backup downloaded: ":"Файлът е свален: ")+file.name+". "+(lang==="en"?"Keep it outside your phone.":"Запази го извън телефона."));
+  }).catch(function(){bkMsg(lang==="en"?"The backup file could not be prepared.":"Архивният файл не можа да бъде подготвен.",1)});
+}
 var driveTokenClient=null,drivePendingDays=null,drivePendingLang="bg";
 var DRIVE_CLIENT_ID="138362257194-7pkg2herokpmece7ovb210vrqgctvhci.apps.googleusercontent.com";
 var DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
