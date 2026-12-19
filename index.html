@@ -291,7 +291,7 @@ function initDriveAuth(){
     client_id:DRIVE_CLIENT_ID,
     scope:DRIVE_SCOPE,
     callback:handleDriveToken,
-    error_callback:function(e){bkMsg((lang==="en"?"Google sign-in failed: ":"Входът в Google не успя: ")+(e&&e.type?e.type:"unknown error"),1)}
+    error_callback:function(e){drivePendingDays=null;bkMsg((lang==="en"?"Google sign-in failed: ":"Входът в Google не успя: ")+(e&&e.type?e.type:"unknown error"),1)}
   });
 }
 function driveRequest(url,options,token){
